@@ -51,6 +51,18 @@
   var tiles = [], picked = null, shownKey = '', shownAt = 0;
   var request = 0, refreshTimer, idleTimer, stopTimer, playToken = 0;
 
+  // Browsers also send mouse events when the page changes under a pointer that
+  // is lying still. Those must not pick a bird or cut off a call.
+  var pointer = '', pointerEvent = null, pointerMoved = false;
+  function moved(e) {
+    if (e !== pointerEvent) {
+      var at = e.screenX + ',' + e.screenY;
+      pointerMoved = at !== pointer;
+      pointer = at; pointerEvent = e;
+    }
+    return pointerMoved;
+  }
+
   // ---- Collage ----
 
   var ruler = document.createElement('canvas').getContext('2d');
@@ -88,7 +100,7 @@
       img.src = 'birds/' + t.slug + '.webp';
       el.appendChild(img);
       if (settings.names) el.appendChild(document.createElement('span')).textContent = t.bird.com;
-      el.addEventListener('mouseenter', function () { pick(t); });
+      el.addEventListener('mousemove', function (e) { if (moved(e)) pick(t); });
       el.addEventListener('click', function (e) {
         e.stopPropagation(); pick(t); play(); });
       plate.appendChild(el);
@@ -147,6 +159,7 @@
     } else if (found && settings.place) {
       var stale = Date.now() - found.at > 3 * REFRESH;
       add('span', 'Heard within ' + found.miles + ' miles of ' + settings.place.name + ' in the last ' + windowName() +
+        (found.undrawn ? '. ' + found.undrawn + ' more without a picture' : '') +
         (stale ? '. Offline since ' + new Date(found.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : ''));
     }
   }
@@ -322,7 +335,7 @@
     }
   });
 
-  document.addEventListener('mousemove', wake);
+  document.addEventListener('mousemove', function (e) { if (moved(e)) wake(); });
   document.addEventListener('touchstart', wake, { passive: true });
   stage.addEventListener('click', function () { pick(null); });
   gear.addEventListener('click', openSettings);
