@@ -56,10 +56,20 @@ its address in the `og:image` tag in `app/index.html`.
 To debug on the TV, run
 `ares-inspect --device tv --app com.screenbirds.app --open`.
 
+## Adding birds
+
+A bird with no picture is left out of the collage and counted in the caption.
+`art/draw.py` paints new ones with Google's Gemini, which costs a few cents each,
+from the list in `art/birds.txt`. Set it up with
+`python3 -m venv art/venv && art/venv/bin/pip install pillow numpy`, then see the
+top of the script. Check every painting against the real bird before adding it.
+
 ## License
 
 CC BY-NC-SA 4.0 (see `LICENSE`), so personal and non-commercial use only.
 Illustrations and silhouettes are from
 [AvianVisitors](https://github.com/Twarner491/AvianVisitors) by Teddy Warner;
-the images were resized and converted to WebP. The Newsreader font is under the
+the images were resized and converted to WebP. The 24 species in `art/birds.txt`
+are not his: they were made for this project with Gemini, using his prints as the
+style reference and Wikipedia photos for anatomy. The Newsreader font is under the
 SIL Open Font License (`app/fonts/OFL.txt`).

@@ -1,3 +1,7 @@
 dist/
 .DS_Store
 .claude/
+art/raw/
+art/photos/
+art/venv/
+__pycache__/

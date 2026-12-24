@@ -1,0 +1,25 @@
+# Birds to draw: scientific name | common name | what must be right in the picture
+Lonchura punctulata | Scaly-breasted Munia | Tiny finch. Rich chestnut-brown head and back, thick dark gray bill, white belly covered in neat brown scales. Plain brown wings with no white bars.
+Tyrannus dominicensis | Gray Kingbird | Pale gray above, white below, blackish mask through the eye, large heavy black bill, slightly notched tail. No yellow.
+Melanospiza bicolor | Black-faced Grassquit | Tiny. Male: sooty black head and breast, dull olive back and wings, small conical dark bill.
+Coereba flaveola | Bananaquit | Tiny, short-tailed, plump. Throat is plain GRAY, not yellow; yellow starts at the breast. Black crown and cheek, long bold white eyebrow, dark gray back. Short thin bill clearly curved DOWN. Only one small white spot at the wing edge, no wing bars. Very short tail.
+Quiscalus niger | Greater Antillean Grackle | All glossy black with violet-blue sheen, bright yellow eye, long tail folded in a V keel, strong pointed bill.
+Chordeiles gundlachii | Antillean Nighthawk | A nightjar, NOT a songbird: flat wide head sunk into the shoulders with no neck, huge dark eye, bill so tiny it is almost invisible, body held low and horizontal like a log. Very long pointed wings reaching past the tail tip, with one white patch near the wing edge. Feet tiny, barely showing. Mottled gray, brown and buff all over, fine dark bars on the belly, white throat patch.
+Icterus icterus | Venezuelan Troupial | Orange-yellow body, shaggy black hood and bib, black wings with a large white patch, yellow eye in bare blue skin.
+Setophaga adelaidae | Adelaide's Warbler | Small. Blue-gray above, all yellow throat and breast, yellow eyebrow and crescent below the eye, two white wing bars.
+Margarops fuscatus | Pearly-eyed Thrasher | Brown above, white below with brown scaly streaks, striking pearly white eye, large yellowish bill, white tail tips.
+Tiaris olivaceus | Yellow-faced Grassquit | Tiny. Olive-green, male with golden yellow eyebrow and throat and a black breast, small conical bill.
+Todus mexicanus | Puerto Rican Tody | Tiny and round. Bright emerald green above, red throat, white breast, yellow flanks, long flat bill red below, short tail.
+Crotophaga ani | Smooth-billed Ani | A cuckoo relative, NOT a crow. Bill is very tall and narrow like a blade, as deep as half the head, with a high curved ridge rising above the forehead line. Dark brown-black eye with no pale ring. All dull black, loose shaggy neck feathers with bronze edges, very long loose rounded tail as long as the body.
+Melanerpes portoricensis | Puerto Rican Woodpecker | Crown, nape and back all solid glossy blue-black, with NO red on top of the head. One clean white band across the forehead reaching around the eye, and no other head stripes. Bright red throat and breast. Buff flanks. Wings solid blue-black, no white marks. Upright body, stiff pointed tail, two feet, strong straight bill.
+Gymnasio nudipes | Puerto Rican Owl | Small round-headed owl, no ear tufts, warm brown above, whitish below with brown streaks. Eyes are dark BROWN, never yellow. Plain grayish-brown face with thin white eyebrows, no dark collar. Long bare legs without feathers. Wings plain brown with no white bars.
+Patagioenas leucocephala | White-crowned Pigeon | Large dark slate-gray pigeon with a clean white crown, pale eye, red bill with a pale tip.
+Icterus portoricensis | Puerto Rican Oriole | Slim and mostly black, with yellow shoulder, rump and lower belly. The wing is solid black with NO white anywhere. Slender, slightly down-curved bill.
+Molothrus bonariensis | Shiny Cowbird | Male: all glossy black with purple sheen, dark eye, short conical bill, medium tail.
+Melopyrrha portoricensis | Puerto Rican Bullfinch | Stocky and black. The rusty orange-red throat patch begins directly under the bill, touching it, and covers chin and throat. A rusty orange-red band runs over each side of the crown. Rusty orange-red under the tail. Thick black bill.
+Patagioenas squamosa | Scaly-naped Pigeon | Large dark slate pigeon, wine-purple head and neck with scaly feather edges, red eye in bare orange-red skin, red and yellow bill.
+Thalasseus sandvicensis | Sandwich Tern | Slim white tern, pale gray back, shaggy black crest. Long thin bill that is entirely BLACK except for a small yellow tip at the very end. Black legs.
+Zenaida aurita | Zenaida Dove | Warm cinnamon-brown, small black spots on the wing, violet neck sheen, dark streak below the eye, short rounded tail with white tips.
+Petrochelidon fulva | Cave Swallow | Small and stocky. Tail is SHORT and SQUARE-ended, with no fork and no streamers. Steel-blue cap and back, rusty forehead, pale buff-orange throat, cheeks and collar around the neck, whitish belly, cinnamon rump, tiny bill, tiny feet.
+Vireo altiloquus | Black-whiskered Vireo | Small. Olive above, whitish below, gray crown, white eyebrow, dark eye line, thin black whisker down each side of the throat.
+Sternula antillarum | Least Tern | Very small white tern, gray back, black cap with a white forehead, yellow bill with a black tip, yellow legs.
