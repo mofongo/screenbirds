@@ -35,6 +35,10 @@ https://mofongo.github.io/screenbirds/. After committing a change, run
 To share a place, add its code to the address:
 https://mofongo.github.io/screenbirds/?zip=10001
 
+The picture shown when a link is shared is `app/preview.jpg`. Edit
+`card/card.html` and run `./card/make.sh` to change it. If the site moves, update
+its address in the `og:image` tag in `app/index.html`.
+
 ## Remote
 
 - Arrows: pick a bird. OK: play its latest nearby recording.
