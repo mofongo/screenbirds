@@ -63,6 +63,17 @@
     return pointerMoved;
   }
 
+  // ---- Sharing: ?zip=00901 opens the page on that place ----
+
+  function linkedCode() {
+    var m = /[?&]zip=([^&]*)/i.exec(location.search);
+    return m ? m[1].replace(/[^a-z0-9]/gi, '').toUpperCase() : '';
+  }
+  // Keep the address bar ready to copy.
+  function showInAddress() {
+    if (!ON_TV) history.replaceState(null, '', '?zip=' + settings.place.code);
+  }
+
   // ---- Collage ----
 
   var ruler = document.createElement('canvas').getContext('2d');
@@ -130,6 +141,7 @@
       if (mine !== request) return;
       found = result;
       found.at = Date.now();
+      found.code = settings.place.code;
       save('found', found);
       draw();
       describe();
@@ -272,6 +284,7 @@
       }
       settings.place = place;
       save('settings', settings);
+      showInAddress();
       panel.hidden = true;
       document.activeElement.blur();
       keepAwake();
@@ -390,11 +403,28 @@
     resizeTimer = setTimeout(function () { if (fit() && found && settings.place) draw(true); }, 250);
   });
 
+  function begin() {
+    if (!settings.place) { openSettings(); return; }
+    showInAddress();
+    if (found && found.code !== settings.place.code) found = null;  // cached for another place
+    if (found) { draw(); describe(); } else say('Listening for birds near ' + settings.place.name);
+    refresh();
+  }
+
   document.fonts.load('italic 24px Newsreader').catch(function () {}).then(function () {
     keepAwake();
     wake();
-    if (!settings.place) { openSettings(); return; }
-    if (found) { draw(); describe(); } else say('Listening for birds near ' + settings.place.name);
-    refresh();
+    var code = linkedCode();
+    if (!code || (settings.place && settings.place.code === code)) { begin(); return; }
+    // Someone else's link: show their place, but leave this viewer's saved one alone.
+    say('Finding ' + code);
+    Birds.locate(code).then(function (place) {
+      if (place) { settings.place = place; begin(); return; }
+      openSettings();
+      note.textContent = 'The code in this link, ' + code + ', was not found. Enter a US ZIP or a Canadian postal code.';
+    }, function () {
+      openSettings();
+      note.textContent = "Can't look up " + code + ' right now. Check your internet connection and reload.';
+    });
   });
 })();
