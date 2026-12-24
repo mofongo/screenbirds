@@ -71,5 +71,7 @@ Illustrations and silhouettes are from
 [AvianVisitors](https://github.com/Twarner491/AvianVisitors) by Teddy Warner;
 the images were resized and converted to WebP. The 24 species in `art/birds.txt`
 are not his: they were made for this project with Gemini, using his prints as the
-style reference and Wikipedia photos for anatomy. The Newsreader font is under the
+style reference and Wikipedia photos for anatomy. Spanish names are from
+[eBird](https://ebird.org), Puerto Rican where there is one; `art/spanish_names.py`
+updates them. The Newsreader font is under the
 SIL Open Font License (`app/fonts/OFL.txt`).

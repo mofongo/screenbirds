@@ -12,7 +12,7 @@
   var CHOICES = {
     hours: [[1, '1 hour'], [6, '6 hours'], [24, '24 hours'], [168, '7 days']],
     max: [[8, '8'], [16, '16'], [24, '24'], [36, '36']],
-    names: [[true, 'On'], [false, 'Off']],
+    names: [['en', 'English'], ['es', 'Spanish'], ['both', 'English and Spanish'], ['off', 'Off']],
     awake: [[true, 'On'], [false, 'Off']]
   };
 
@@ -37,7 +37,7 @@
   function $(id) { return document.getElementById(id); }
   var stage = $('stage'), message = $('message'), caption = $('caption');
   var panel = $('settings'), postal = $('postal'), note = $('settings-note');
-  var gear = $('open-settings'), call = $('call');
+  var gear = $('open-settings');
 
   function load(key, fallback) {
     try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch (e) { return fallback; }
@@ -46,10 +46,12 @@
     try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* storage full or off */ }
   }
 
-  var settings = Object.assign({ place: null, hours: 24, max: 24, names: true, awake: true }, load('settings', {}));
+  var settings = Object.assign({ place: null, hours: 24, max: 24, names: null, awake: true }, load('settings', {}));
+  if (typeof settings.names === 'boolean') settings.names = settings.names ? null : 'off';  // older versions
   var found = load('found', null);  // last successful answer, shown at once on launch
   var tiles = [], picked = null, shownKey = '', shownAt = 0;
-  var request = 0, refreshTimer, idleTimer, stopTimer, playToken = 0;
+  var request = 0, refreshTimer, idleTimer, playToken = 0;
+  var listening = false;  // a call is loading or playing
 
   // Browsers also send mouse events when the page changes under a pointer that
   // is lying still. Those must not pick a bird or cut off a call.
@@ -82,12 +84,23 @@
     return Math.ceil(ruler.measureText(text).width) + 12;
   }
 
+  // Until someone chooses, places in Puerto Rico get both languages.
+  function nameMode() {
+    return settings.names || (settings.place && /^00[679]/.test(settings.place.code) ? 'both' : 'en');
+  }
+  function namesOf(bird) {
+    var mode = nameMode(), es = window.SPANISH[bird.slug];
+    if (mode === 'off') return [];
+    if (!es) return [bird.com];
+    return mode === 'both' ? [bird.com, es] : [mode === 'es' ? es : bird.com];
+  }
+
   function say(text) { message.textContent = text; message.hidden = !text; }
 
   function draw(force) {
     var birds = found.birds.slice(0, AREA.tall ? Math.min(16, settings.max) : settings.max);
     // Redraw when the birds, or their order, change. Counts alone tick constantly.
-    var key = [settings.names].concat(birds.map(function (b) { return b.slug; })).join();
+    var key = [nameMode()].concat(birds.map(function (b) { return b.slug; })).join();
     if (!force && key === shownKey && Date.now() - shownAt < REARRANGE) return;
     if (picked && !force) return;  // don't move birds while someone is browsing them
     shownKey = key; shownAt = Date.now();
@@ -95,9 +108,11 @@
 
     tiles = packBirds(birds.map(function (b) {
       var flies = window.SILHOUETTES[b.slug + '-2'] && Math.random() < 0.15;
+      var names = namesOf(b);
       return {
-        bird: b, n: b.n, slug: flies ? b.slug + '-2' : b.slug,
-        flip: Math.random() < 0.5, labelW: settings.names ? labelWidth(b.com) : 0
+        bird: b, names: names, n: b.n, slug: flies ? b.slug + '-2' : b.slug,
+        flip: Math.random() < 0.5, 
+        labelW: Math.max.apply(null, [0].concat(names.map(labelWidth))), labelH: names.length * 30
       };
     }), AREA.w, AREA.h);
 
@@ -110,8 +125,11 @@
       img.alt = t.bird.com;
       img.src = 'birds/' + t.slug + '.webp';
       el.appendChild(img);
-      if (settings.names) el.appendChild(document.createElement('span')).textContent = t.bird.com;
-      el.addEventListener('mousemove', function (e) { if (moved(e)) pick(t); });
+      if (t.names.length) {
+        var label = el.appendChild(document.createElement('span'));
+        t.names.forEach(function (name) { label.appendChild(document.createElement('em')).textContent = name; });
+      }
+      el.addEventListener('mousemove', function (e) { if (moved(e) && !listening) pick(t); });
       el.addEventListener('click', function (e) {
         e.stopPropagation(); pick(t); play(); });
       plate.appendChild(el);
@@ -165,7 +183,9 @@
     caption.textContent = '';
     function add(tag, text) { caption.appendChild(document.createElement(tag)).textContent = text; }
     if (picked) {
-      add('b', picked.bird.com);
+      var es = window.SPANISH[picked.bird.slug], spanishFirst = nameMode() === 'es' && es;
+      add('b', spanishFirst ? es : picked.bird.com);
+      if (es) add('span', spanishFirst ? picked.bird.com : es);
       add('i', picked.bird.sci);
       add('span', extra || picked.bird.n.toLocaleString() + (picked.bird.n === 1 ? ' call' : ' calls') + ' in ' + windowName() + (ON_TV ? '. Press OK to listen.' : '. Click or tap to listen.'));
     } else if (found && settings.place) {
@@ -188,8 +208,8 @@
 
   function stopCall() {
     playToken++;
-    clearTimeout(stopTimer);
-    call.pause();
+    listening = false;
+    Sound.stop();
   }
 
   function ago(date) {
@@ -202,21 +222,22 @@
   function play() {
     if (!picked) return;
     stopCall();
+    Sound.unlock();
     var mine = playToken;
+    listening = true;
     describe('Finding its latest call');
     Birds.latest(settings.place, found.miles, settings.hours, picked.bird.id).then(function (d) {
       if (mine !== playToken) return;
-      if (!d || !d.url) { describe('No recording available.'); return; }
-      call.src = d.url;
-      call.onloadedmetadata = function () { if (d.start) call.currentTime = d.start; };
-      return call.play().then(function () {
+      if (!d || !d.url) { listening = false; describe('No recording available.'); return; }
+      return Sound.load(d.url, d.start, d.end).then(function (start) {
         if (mine !== playToken) return;
         describe('Recorded ' + ago(d.at));
-        // Play a little past the detection itself, which is only three seconds.
-        stopTimer = setTimeout(function () { call.pause(); }, Math.max(6, d.end - d.start + 3) * 1000);
+        start(function () { listening = false; });
       });
     }).catch(function () {
-      if (mine === playToken) describe("Couldn't play this recording.");
+      if (mine !== playToken) return;
+      listening = false;
+      describe("Couldn't play this recording.");
     });
   }
 
@@ -245,16 +266,18 @@
 
   function rows() { return [postal].concat(Array.prototype.slice.call(panel.querySelectorAll('button'))); }
 
+  function current(name) { return name === 'names' ? nameMode() : settings[name]; }
+
   function showValues() {
     panel.querySelectorAll('[data-setting]').forEach(function (row) {
       var name = row.dataset.setting;
-      row.querySelector('b').textContent = CHOICES[name].filter(function (c) { return c[0] === settings[name]; })[0][1];
+      row.querySelector('b').textContent = CHOICES[name].filter(function (c) { return c[0] === current(name); })[0][1];
     });
   }
 
   function change(row, step) {
     var name = row.dataset.setting, list = CHOICES[name];
-    var at = list.findIndex(function (c) { return c[0] === settings[name]; });
+    var at = list.findIndex(function (c) { return c[0] === current(name); });
     settings[name] = list[(at + step + list.length) % list.length][0];
     showValues();
   }
@@ -304,7 +327,7 @@
     document.body.classList.add('awake');
     clearTimeout(idleTimer);
     idleTimer = setTimeout(function () {
-      if (!call.paused) { wake(); return; }
+      if (listening) { wake(); return; }
       document.body.classList.remove('awake');
       gear.blur();
       pick(null);
