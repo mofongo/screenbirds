@@ -6,7 +6,6 @@
 
   var CELL = 6;          // px per occupancy cell
   var GAP = 2;           // empty cells kept around each bird
-  var LABEL_H = 32;
   var masks = {};
 
   function mask(slug) {
@@ -38,7 +37,7 @@
     if (tile.labelW) {
       var mid = tile.w / 2;
       fill((mid - tile.labelW / 2) / CELL, tile.h / CELL,
-        (mid + tile.labelW / 2) / CELL, (tile.h + LABEL_H) / CELL);
+        (mid + tile.labelW / 2) / CELL, (tile.h + tile.labelH) / CELL);
     }
     return out;
   }
@@ -78,7 +77,7 @@
     });
   }
 
-  // tiles: [{slug, n, flip, labelW}]. Fills in x, y, w, h, in px within the area.
+  // tiles: [{slug, n, flip, labelW, labelH}]. Fills in x, y, w, h, in px within the area.
   window.packBirds = function (tiles, width, height) {
     if (!tiles.length) return tiles;
     var gw = Math.floor(width / CELL), gh = Math.floor(height / CELL);
@@ -102,7 +101,7 @@
     tiles.forEach(function (t) {
       var over = Math.max(0, ((t.labelW || 0) - t.w) / 2);
       l = Math.min(l, t.x - over); r = Math.max(r, t.x + t.w + over);
-      top = Math.min(top, t.y); b = Math.max(b, t.y + t.h + (t.labelW ? LABEL_H : 0));
+      top = Math.min(top, t.y); b = Math.max(b, t.y + t.h + (t.labelH || 0));
     });
     tiles.forEach(function (t) { t.x += (width - l - r) / 2; t.y += (height - top - b) / 2; });
     return tiles;
