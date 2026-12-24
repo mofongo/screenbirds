@@ -44,7 +44,10 @@
   function locate(text) {
     var code = text.toUpperCase().replace(/[\s-]/g, '');
     var url;
-    if (/^\d{5}$/.test(code)) url = 'us/' + code;
+    // The lookup service files Puerto Rico and the US Virgin Islands separately.
+    if (/^00[679]\d\d$/.test(code)) url = 'pr/' + code;
+    else if (/^008\d\d$/.test(code)) url = 'vi/' + code;
+    else if (/^\d{5}$/.test(code)) url = 'us/' + code;
     else if (/^[A-Z]\d[A-Z](\d[A-Z]\d)?$/.test(code)) url = 'ca/' + code.slice(0, 3);
     else return Promise.resolve(null);
     return getJson('https://api.zippopotam.us/' + url).then(function (reply) {
@@ -61,7 +64,8 @@
     });
   }
 
-  // Resolves to {miles, birds: [{id, sci, com, n, slug}]}, most heard first.
+  // Resolves to {miles, birds: [{id, sci, com, n, slug}], undrawn}, most heard
+  // first. undrawn counts the species left out because they have no picture.
   function nearby(place, hours) {
     function attempt(i) {
       return query(
@@ -78,7 +82,7 @@
         }).filter(function (b) { return window.SILHOUETTES[b.slug]; });
         if (birds.length < ENOUGH && i + 1 < RADII.length) return attempt(i + 1);
         birds.sort(function (a, b) { return b.n - a.n; });
-        return { miles: RADII[i], birds: birds };
+        return { miles: RADII[i], birds: birds, undrawn: data.topSpecies.length - birds.length };
       });
     }
     return attempt(0);
