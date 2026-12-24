@@ -21,7 +21,7 @@
   // the text stays readable. Returns whether the shape really changed.
   function fit() {
     var iw = document.documentElement.clientWidth, ih = document.documentElement.clientHeight, tall = ih > iw;
-    var scale = tall ? iw / 640 : Math.max(ih / 1080, 0.5);
+    var scale = tall ? Math.min(iw / 640, ih / 1150) : Math.max(Math.min(ih / 1080, iw / 1300), 0.5);
     var w = Math.round(iw / scale), h = Math.round(ih / scale), body = document.body;
     body.style.width = w + 'px';
     body.style.height = h + 'px';
