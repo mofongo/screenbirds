@@ -32,6 +32,9 @@ https://mofongo.github.io/screenbirds/. After committing a change, run
 `./publish-web.sh` to put it online. To try it locally:
 `python3 -m http.server -d app`, then open http://localhost:8000.
 
+To share a place, add its code to the address:
+https://mofongo.github.io/screenbirds/?zip=10001
+
 ## Remote
 
 - Arrows: pick a bird. OK: play its latest nearby recording.
