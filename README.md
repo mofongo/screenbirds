@@ -1,0 +1,58 @@
+# Screenbirds
+
+An LG webOS TV app that shows the birds heard near you as a collage of
+woodblock-style prints. The more a bird is heard, the bigger it is drawn.
+A TV version of [Avian Visitors](https://theodore.net/projects/AvianVisitors/).
+
+Detections come from public [BirdWeather](https://app.birdweather.com) stations
+around your ZIP or postal code. There is no server and no key.
+
+## Put it on the TV
+
+Needs `npm install -g @webos-tools/cli`, and the TV on the same network.
+
+1. Make a free account at https://webostv.developer.lge.com.
+2. On the TV, install **Developer Mode** from the LG app store, sign in, and
+   turn on Dev Mode Status. The TV restarts.
+3. Open Developer Mode again, turn on **Key Server**, and note the IP address
+   and passphrase.
+4. On this computer:
+
+       ares-setup-device --add tv -i "host=TV_IP" -i "port=9922" -i "username=prisoner"
+       ares-novacom --device tv --getkey
+       ./deploy.sh
+
+Developer Mode expires. Press **EXTEND** in the Developer Mode app before the
+remaining session runs out, or the TV removes the app and you must install again.
+
+## On the web
+
+The same `app/` folder is also the web version, for laptops and phones:
+https://mofongo.github.io/screenbirds/. After committing a change, run
+`./publish-web.sh` to put it online. To try it locally:
+`python3 -m http.server -d app`, then open http://localhost:8000.
+
+## Remote
+
+- Arrows: pick a bird. OK: play its latest nearby recording.
+- Down past the last bird, or OK with no bird picked: go to Settings.
+- Back: unpick, then leave the app.
+
+## Files
+
+- `app/birds.js`: BirdWeather and postal code lookups. To use your own
+  microphone later, replace `nearby` and `latest` here.
+- `app/layout.js`: the silhouette packing.
+- `app/main.js`: drawing, remote control, settings, screen care.
+- `app/birds/`, `app/silhouettes.js`: artwork and its outlines.
+
+To debug on the TV, run
+`ares-inspect --device tv --app com.screenbirds.app --open`.
+
+## License
+
+CC BY-NC-SA 4.0 (see `LICENSE`), so personal and non-commercial use only.
+Illustrations and silhouettes are from
+[AvianVisitors](https://github.com/Twarner491/AvianVisitors) by Teddy Warner;
+the images were resized and converted to WebP. The Newsreader font is under the
+SIL Open Font License (`app/fonts/OFL.txt`).

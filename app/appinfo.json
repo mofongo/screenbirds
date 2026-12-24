@@ -1,0 +1,16 @@
+{
+  "id": "com.screenbirds.app",
+  "version": "0.1.0",
+  "vendor": "Screenbirds",
+  "type": "web",
+  "main": "index.html",
+  "title": "Screenbirds",
+  "appDescription": "A live collage of the birds heard near you",
+  "icon": "icon80.png",
+  "largeIcon": "icon130.png",
+  "iconColor": "#efe4cc",
+  "bgColor": "#efe4cc",
+  "splashBackground": "splash.png",
+  "resolution": "1920x1080",
+  "disableBackHistoryAPI": true
+}

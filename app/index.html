@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1">
+<title>Screenbirds</title>
+<meta name="description" content="A live collage of the birds heard near you.">
+<link rel="icon" href="icon80.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage" aria-label="Birds heard nearby"></main>
+<p id="message" hidden></p>
+
+<footer id="bar">
+  <div id="caption"></div>
+  <button id="open-settings" type="button">Settings</button>
+</footer>
+
+<section id="settings" hidden aria-label="Settings">
+  <h1>Settings</h1>
+  <label class="row" for="postal">
+    <span>ZIP or postal code</span>
+    <input id="postal" type="text" maxlength="7" autocomplete="off" spellcheck="false">
+  </label>
+  <button class="row" type="button" data-setting="hours"><span>Heard in the last</span><b></b></button>
+  <button class="row" type="button" data-setting="max"><span>Most birds to show</span><b></b></button>
+  <button class="row" type="button" data-setting="names"><span>Names</span><b></b></button>
+  <button class="row" type="button" data-setting="awake"><span>Keep the screen on</span><b></b></button>
+  <button class="row done" type="button" id="done"><span>Show my birds</span></button>
+  <p id="settings-note" role="status"></p>
+  <p class="credit">Detections from <a href="https://app.birdweather.com">BirdWeather</a> stations. Illustrations from <a href="https://github.com/Twarner491/AvianVisitors">AvianVisitors</a> by Teddy Warner, resized, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
+</section>
+
+<audio id="call"></audio>
+<script src="silhouettes.js"></script>
+<script src="layout.js"></script>
+<script src="birds.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
