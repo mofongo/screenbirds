@@ -77,7 +77,8 @@
     });
   }
 
-  // tiles: [{slug, n, flip, labelW, labelH}]. Fills in x, y, w, h, in px within the area.
+  // tiles: [{slug, n, flip, labelW, labelH}]. Fills in x, y, w, h, in px within the area,
+  // and removes the birds there is no room for.
   window.packBirds = function (tiles, width, height) {
     if (!tiles.length) return tiles;
     var gw = Math.floor(width / CELL), gh = Math.floor(height / CELL);
@@ -93,8 +94,13 @@
       t.h = t.w / ratio;
     });
     tiles.sort(function (a, b) { return b.w * b.h - a.w * a.h; });
-    for (var tries = 0; tries < 60 && !tryPack(tiles, gw, gh, order); tries++) {
-      tiles.forEach(function (t) { t.w *= 0.94; t.h *= 0.94; });
+    // Names don't shrink with the birds, so on a small screen they may never all
+    // fit. Rather than draw specks, leave out the least heard and start over.
+    var full = tiles.map(function (t) { return [t.w, t.h]; }), scale = 1;
+    while (tiles.length && !tryPack(tiles, gw, gh, order)) {
+      scale *= 0.94;
+      if (scale < 0.45) { tiles.pop(); scale = 0.8; }
+      tiles.forEach(function (t, i) { t.w = full[i][0] * scale; t.h = full[i][1] * scale; });
     }
     // Centre the finished cluster.
     var l = Infinity, r = 0, top = Infinity, b = 0;
