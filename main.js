@@ -4,6 +4,8 @@
   var REFRESH = 5 * 60 * 1000;      // ask for new birds
   var REARRANGE = 60 * 60 * 1000;   // new layout even if nothing changed, for OLED panels
   var IDLE = 15 * 1000;             // hide the caption after this long
+  var SHOW_AFTER = 60 * 1000;       // start the slide show after this long
+  var SLIDE = 10 * 1000;            // time for each bird in it
   var KEY = { LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40, OK: 13, BACK: 461, ESC: 27 };
   var ON_TV = !!(window.PalmSystem || window.PalmServiceBridge);
   var AREA = {};      // where birds may go, set by fit()
@@ -36,7 +38,7 @@
 
   function $(id) { return document.getElementById(id); }
   var stage = $('stage'), message = $('message'), caption = $('caption');
-  var panel = $('settings'), postal = $('postal'), note = $('settings-note');
+  var show = $('show'), panel = $('settings'), postal = $('postal'), note = $('settings-note');
   var gear = $('open-settings');
 
   function load(key, fallback) {
@@ -50,7 +52,8 @@
   if (typeof settings.names === 'boolean') settings.names = settings.names ? null : 'off';  // older versions
   var found = load('found', null);  // last successful answer, shown at once on launch
   var tiles = [], picked = null, shownKey = '', shownAt = 0;
-  var request = 0, refreshTimer, idleTimer, playToken = 0;
+  var showing = null;               // the bird on screen in the slide show
+  var request = 0, refreshTimer, idleTimer, showTimer, slideTimer, slideToken = 0, playToken = 0;
   var listening = false;  // a call is loading or playing
 
   // Browsers also send mouse events when the page changes under a pointer that
@@ -97,8 +100,12 @@
 
   function say(text) { message.textContent = text; message.hidden = !text; }
 
+  function birdsToShow() {
+    return found ? found.birds.slice(0, AREA.tall ? Math.min(16, settings.max) : settings.max) : [];
+  }
+
   function draw(force) {
-    var birds = found.birds.slice(0, AREA.tall ? Math.min(16, settings.max) : settings.max);
+    var birds = birdsToShow();
     // Redraw when the birds, or their order, change. Counts alone tick constantly.
     var key = [nameMode()].concat(birds.map(function (b) { return b.slug; })).join();
     if (!force && key === shownKey && Date.now() - shownAt < REARRANGE) return;
@@ -182,7 +189,10 @@
   function describe(extra) {
     caption.textContent = '';
     function add(tag, text) { caption.appendChild(document.createElement(tag)).textContent = text; }
-    if (picked) {
+    if (showing) {
+      if (nameMode() === 'off') add('b', showing.com);
+      add('span', extra || (ON_TV ? 'Press OK to listen, or Back to see all the birds.' : 'Click the bird to listen, or anywhere else to see them all.'));
+    } else if (picked) {
       var es = window.SPANISH[picked.bird.slug], spanishFirst = nameMode() === 'es' && es;
       add('b', spanishFirst ? es : picked.bird.com);
       if (es) add('span', spanishFirst ? picked.bird.com : es);
@@ -220,13 +230,14 @@
   }
 
   function play() {
-    if (!picked) return;
+    var bird = showing || (picked && picked.bird);
+    if (!bird) return;
     stopCall();
     Sound.unlock();
     var mine = playToken;
     listening = true;
     describe('Finding its latest call');
-    Birds.latest(settings.place, found.miles, settings.hours, picked.bird.id).then(function (d) {
+    Birds.latest(settings.place, found.miles, settings.hours, bird.id).then(function (d) {
       if (mine !== playToken) return;
       if (!d || !d.url) { listening = false; describe('No recording available.'); return; }
       return Sound.load(d.url, d.start, d.end).then(function (start) {
@@ -239,6 +250,87 @@
       listening = false;
       describe("Couldn't play this recording.");
     });
+  }
+
+  // ---- Slide show, when nobody has touched anything for a while ----
+
+  function startShow() {
+    if (showing) return;
+    // Not over the settings, a call, or an empty page: look again later.
+    if (!panel.hidden || listening || document.hidden || !birdsToShow().length) { waitForShow(); return; }
+    pick(null);
+    slide(0);
+  }
+
+  function waitForShow() {
+    clearTimeout(showTimer);
+    showTimer = setTimeout(startShow, SHOW_AFTER);
+  }
+
+  function endShow() {
+    slideToken++;
+    clearTimeout(slideTimer);
+    if (!showing) return;
+    showing = null;
+    document.body.classList.remove('showing');
+    Array.prototype.forEach.call(show.children, retire);
+    stopCall();
+    describe();
+    waitForShow();
+  }
+
+  function retire(el) {
+    el.classList.remove('shown');
+    setTimeout(function () { el.remove(); }, 2600);
+  }
+
+  // Fade to the bird that is `step` places after the current one.
+  function slide(step, tries) {
+    var birds = birdsToShow(), mine = ++slideToken;
+    clearTimeout(slideTimer);
+    if (!birds.length) { endShow(); return; }
+    var at = showing ? birds.findIndex(function (b) { return b.slug === showing.slug; }) : 0;
+    var bird = birds[(at + step + birds.length) % birds.length], img = new Image();
+    img.alt = bird.com;
+    img.src = 'birds/' + bird.slug + '.webp';
+    img.decode().then(function () {
+      if (mine !== slideToken) return;
+      var size = Math.min(AREA.w * (AREA.tall ? 0.9 : 0.6) / img.naturalWidth, AREA.h * 0.62 / img.naturalHeight);
+      var el = document.createElement('div');
+      el.className = 'slide';
+      img.style.width = Math.round(img.naturalWidth * size) + 'px';
+      img.style.height = Math.round(img.naturalHeight * size) + 'px';
+      img.addEventListener('click', function (e) { e.stopPropagation(); if (showing === bird) play(); });
+      el.appendChild(img);
+      namesOf(bird).forEach(function (name) {
+        var p = el.appendChild(document.createElement('p'));
+        p.className = 'name';
+        p.textContent = name;
+      });
+      if (nameMode() !== 'off') el.appendChild(document.createElement('p')).textContent =
+        bird.n.toLocaleString() + (bird.n === 1 ? ' call' : ' calls') + ' in ' + windowName();
+      Array.prototype.forEach.call(show.children, retire);
+      show.appendChild(el);
+      el.offsetWidth;  // start the fade from zero
+      el.classList.add('shown');
+      stopCall();
+      showing = bird;
+      document.body.classList.add('showing');
+      describe();
+      slideTimer = setTimeout(nextSlide, SLIDE);
+    }).catch(function () {
+      if (mine !== slideToken) return;
+      // Skip a picture that won't load, but don't go round forever.
+      if ((tries || 0) < birds.length) slide(step + (step < 0 ? -1 : 1), (tries || 0) + 1);
+      else if (showing) endShow();
+      else waitForShow();
+    });
+  }
+
+  function nextSlide() {
+    if (listening) slideTimer = setTimeout(nextSlide, 3000);  // let the call finish
+    else if (birdsToShow().length === 1) slideTimer = setTimeout(nextSlide, SLIDE);
+    else slide(1);
   }
 
   // Nearest bird in the pressed direction, preferring ones straight ahead.
@@ -283,6 +375,7 @@
   }
 
   function openSettings() {
+    endShow();
     pick(null);
     say('');
     postal.value = settings.place ? settings.place.code : '';
@@ -326,6 +419,7 @@
   function wake() {
     document.body.classList.add('awake');
     clearTimeout(idleTimer);
+    if (!showing) waitForShow();
     idleTimer = setTimeout(function () {
       if (listening) { wake(); return; }
       document.body.classList.remove('awake');
@@ -361,6 +455,15 @@
       return;
     }
 
+    if (showing) {
+      if (code === KEY.OK && document.activeElement === gear) return;  // opens Settings
+      if (arrow || back || code === KEY.OK) e.preventDefault();
+      if (code === KEY.OK) play();
+      else if (code === KEY.LEFT || code === KEY.RIGHT) slide(code === KEY.RIGHT ? 1 : -1);
+      else if (arrow || back) endShow();
+      return;
+    }
+
     if (arrow) { e.preventDefault(); move(code); }
     else if (code === KEY.OK && document.activeElement !== gear) {
       e.preventDefault();
@@ -374,6 +477,7 @@
   document.addEventListener('mousemove', function (e) { if (moved(e)) wake(); });
   document.addEventListener('touchstart', wake, { passive: true });
   stage.addEventListener('click', function () { pick(null); });
+  show.addEventListener('click', endShow);
   gear.addEventListener('click', openSettings);
   $('done').addEventListener('click', closeSettings);
   panel.querySelectorAll('[data-setting]').forEach(function (row) {
@@ -404,11 +508,11 @@
   }
 
   setInterval(function () {
-    stage.style.transform = 'translate(' + Math.round(Math.random() * 32 - 16) + 'px,' + Math.round(Math.random() * 24 - 12) + 'px)';
+    show.style.transform = stage.style.transform = 'translate(' + Math.round(Math.random() * 32 - 16) + 'px,' + Math.round(Math.random() * 24 - 12) + 'px)';
   }, 60000);
 
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) { stopCall(); clearTimeout(refreshTimer); } else refresh();
+    if (document.hidden) { endShow(); stopCall(); clearTimeout(refreshTimer); } else { wake(); refresh(); }
   });
 
   // ---- Start ----
@@ -423,7 +527,7 @@
   var resizeTimer;
   window.addEventListener('resize', function () {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(function () { if (fit() && found && settings.place) draw(true); }, 250);
+    resizeTimer = setTimeout(function () { if (fit() && found && settings.place) { draw(true); if (showing && !listening) slide(0); } }, 250);
   });
 
   function begin() {
