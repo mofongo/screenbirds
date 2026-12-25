@@ -45,6 +45,10 @@ its address in the `og:image` tag in `app/index.html`.
 - Down past the last bird, or OK with no bird picked: go to Settings.
 - Back: unpick, then leave the app.
 
+After a minute without input, a slide show fades from one bird to the next. OK,
+or a click on the bird, plays its call. Left and right change birds. Back, up,
+down, or a click anywhere else returns to all the birds.
+
 ## Files
 
 - `app/birds.js`: BirdWeather and postal code lookups. To use your own
